@@ -1,4 +1,5 @@
-import { useState } from 'react'
+
+import { useEffect, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { ArrowRight, Menu, Send, ShoppingBag, Sparkles } from 'lucide-react'
 
@@ -29,9 +30,12 @@ function Logo({ className }: { className?: string }) {
     <Link
       to="/"
       aria-label="Maori — на главную"
-      className={cn('inline-flex items-baseline font-display text-[2rem] leading-none tracking-tight', className)}
+      className={cn(
+        'inline-flex items-baseline font-display text-[2rem] leading-none tracking-tight',
+        className,
+      )}
     >
-      maori<span className="text-primary">.</span>
+      MAORI<span className="text-primary">.</span>
     </Link>
   )
 }
@@ -39,6 +43,21 @@ function Logo({ className }: { className?: string }) {
 export function SiteHeader() {
   const { count } = useCart()
   const [open, setOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const handleScroll = () => {
+      setScrolled(window.scrollY > 50)
+    }
+
+    handleScroll()
+
+    window.addEventListener('scroll', handleScroll, { passive: true })
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll)
+    }
+  }, [])
 
   return (
     <>
@@ -53,11 +72,42 @@ export function SiteHeader() {
         </div>
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur-xl">
-        <div className="container-page flex h-[72px] items-center justify-between gap-4">
-          <Logo />
+      <header
+        className={cn(
+          'sticky top-0 z-40 border-b border-border/70 bg-white/90 backdrop-blur-xl transition-all duration-300',
+          scrolled && 'shadow-sm',
+        )}
+      >
+        <div
+          className={cn(
+            'container-page flex items-center justify-between gap-4 transition-all duration-300',
+            scrolled ? 'h-[60px]' : 'h-[72px]',
+          )}
+        >
+          <div className="flex items-center gap-4">
+            <Logo
+              className={cn(
+                'transition-all duration-300',
+                scrolled && 'scale-[0.88]',
+              )}
+            />
 
-          <nav className="hidden items-center gap-9 lg:flex" aria-label="Основная навигация">
+            <span
+              className={cn(
+                'hidden text-[9px] font-semibold tracking-[0.2em] text-muted-foreground transition-all duration-500 lg:inline-block',
+                scrolled
+                  ? 'translate-x-0 opacity-100'
+                  : '-translate-x-2 opacity-0',
+              )}
+            >
+              BEYOND THE ORDINARY
+            </span>
+          </div>
+
+          <nav
+            className="hidden items-center gap-9 lg:flex"
+            aria-label="Основная навигация"
+          >
             {navItems.map((item) =>
               item.to.startsWith('/#') ? (
                 <a
@@ -99,10 +149,11 @@ export function SiteHeader() {
                   <Menu className="size-5" />
                 </Button>
               </SheetTrigger>
+
               <SheetContent className="bg-[#fdfbfb]">
                 <SheetHeader className="pt-8">
                   <SheetTitle className="font-display text-4xl">
-                    maori<span className="text-primary">.</span>
+                    MAORI<span className="text-primary">.</span>
                   </SheetTitle>
                   <SheetDescription>
                     Спокойный дизайн, натуральные ткани и вещи, которые остаются с вами.
@@ -145,16 +196,26 @@ export function SiteHeader() {
                   <p className="text-sm text-muted-foreground">
                     Пн–Вс, 10:00–20:00
                     <br />
-                    <a href="tel:+74951234567" className="mt-1 inline-block font-medium text-foreground">
+                    <a
+                      href="tel:+74951234567"
+                      className="mt-1 inline-block font-medium text-foreground"
+                    >
                       +7 (495) 123-45-67
                     </a>
                   </p>
+
                   <div className="mt-4 flex items-center gap-2">
                     <Button variant="outline" size="icon" asChild>
-                      <a href="https://t.me" target="_blank" rel="noreferrer" aria-label="Telegram">
+                      <a
+                        href="https://t.me"
+                        target="_blank"
+                        rel="noreferrer"
+                        aria-label="Telegram"
+                      >
                         <Send className="size-4" />
                       </a>
                     </Button>
+
                     <Button variant="outline" size="icon" asChild>
                       <a href="mailto:hello@maori.store" aria-label="Написать нам">
                         <ArrowRight className="size-4 -rotate-45" />
@@ -165,10 +226,19 @@ export function SiteHeader() {
               </SheetContent>
             </Sheet>
 
-            <Button variant="ghost" size="sm" className="hidden gap-2 px-3 text-sm md:inline-flex" asChild>
-              <Link to="/cart" aria-label={`Корзина, ${count} ${pluralize(count, ['товар', 'товара', 'товаров'])}`}>
+            <Button
+              variant="ghost"
+              size="sm"
+              className="hidden gap-2 px-3 text-sm md:inline-flex"
+              asChild
+            >
+              <Link
+                to="/cart"
+                aria-label={`Корзина, ${count} ${pluralize(count, ['товар', 'товара', 'товаров'])}`}
+              >
                 <ShoppingBag className="size-[18px]" />
                 <span className="hidden lg:inline">Корзина</span>
+
                 {count > 0 && (
                   <Badge className="ml-0.5 min-w-5 px-1.5 py-0.5 text-[10px] tabular-nums">
                     {count}
@@ -186,6 +256,7 @@ export function SiteHeader() {
             >
               <Link to="/cart">
                 <ShoppingBag className="size-5" />
+
                 {count > 0 && (
                   <span className="absolute -top-0.5 -right-0.5 flex size-[18px] items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">
                     {count > 9 ? '9+' : count}
@@ -199,3 +270,4 @@ export function SiteHeader() {
     </>
   )
 }
+
